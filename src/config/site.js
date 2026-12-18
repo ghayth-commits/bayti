@@ -1,0 +1,32 @@
+export const CONFIG = {
+  appName: 'بيتي',
+  appNameEn: 'BAYTI',
+  locale: 'ar-YE',
+  currency: 'ر.ي',
+  countryCode: '967',
+  timezone: 'Asia/Aden',
+  limits: {
+    maxImageSizeMB: 2,
+    maxStoreImages: 2,
+    maxProductsPerStore: 100,
+    otpExpiryMinutes: 5,
+    otpMaxAttempts: 5,
+    otpResendCooldownSeconds: 60,
+    contactRateLimit: 10,
+    contactRateWindowSeconds: 60,
+    storeNameMaxLength: 60,
+    productNameMaxLength: 80,
+    descriptionMaxLength: 500,
+    reviewCommentMaxLength: 500,
+  },
+  pagination: {
+    homeFeaturedLimit: 6,
+    homeMostOrderedLimit: 8,
+    searchPageSize: 12,
+    storeProductsLimit: 24,
+  },
+  payments: { enabled: false, currency: 'YER' },
+  features: { freeTrialMonths: 3, reviewsEnabled: true, reportsEnabled: true, bannersEnabled: true },
+  home: { heroImage: '/images/brand/hero-placeholder.webp', categoriesLimit: 10 },
+};
+export default CONFIG;
