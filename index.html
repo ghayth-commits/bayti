@@ -1,2 +1,657 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><title>My Site</title></head><body><h1>Hello</h1></body></html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fafafa">
+  <title>بيتي — سوق المشاريع المنزلية في صنعاء</title>
+  <meta name="description" content="سوق المشاريع المنزلية في صنعاء — معجنات، مطبوخات، كوكيز، ملابس، وعبايات.">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --color-primary-rgb: 51 51 51;
+      --color-bg-rgb: 250 250 250;
+      --color-surface-rgb: 255 255 255;
+      --color-text-rgb: 31 31 31;
+      --color-muted-rgb: 115 115 115;
+      --color-border-rgb: 229 229 229;
+      --color-danger-rgb: 185 28 28;
+      --color-success-rgb: 22 163 74;
+      --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans Arabic', sans-serif;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05);
+      --shadow-md: 0 4px 12px rgb(0 0 0 / 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-family: var(--font-sans); background: rgb(var(--color-bg-rgb)); color: rgb(var(--color-text-rgb)); scroll-behavior: smooth; }
+    body { min-height: 100vh; display: flex; flex-direction: column; line-height: 1.6; padding-bottom: 56px; -webkit-tap-highlight-color: transparent; }
+    @media (min-width: 768px) { body { padding-bottom: 0; } }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+    .hidden { display: none !important; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 16px; width: 100%; }
+
+    /* Header */
+    .site-header { position: sticky; top: 0; z-index: 40; background: rgb(var(--color-surface-rgb) / 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid rgb(var(--color-border-rgb)); }
+    .header-inner { height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .logo-btn { font-size: 18px; font-weight: 700; background: none; border: none; cursor: pointer; letter-spacing: -0.01em; }
+    .main-nav { display: none; align-items: center; gap: 18px; font-size: 14px; color: rgb(var(--color-muted-rgb)); }
+    .main-nav button { background: none; border: none; cursor: pointer; color: inherit; }
+    .main-nav button:hover { color: rgb(var(--color-text-rgb)); }
+    @media (min-width: 768px) { .main-nav { display: flex; } }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border-radius: var(--radius-md); font-size: 14px; font-weight: 500; cursor: pointer; border: none; transition: opacity 0.15s ease, background-color 0.15s ease; }
+    .btn-primary { background: rgb(var(--color-primary-rgb)); color: #fff; }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-outline { background: rgb(var(--color-surface-rgb)); border: 1px solid rgb(var(--color-border-rgb)); color: rgb(var(--color-text-rgb)); }
+    .btn-outline:hover { background: rgb(var(--color-bg-rgb)); }
+    .btn-danger { background: rgb(var(--color-danger-rgb)); color: #fff; }
+    .btn-sm { padding: 6px 12px; font-size: 13px; }
+    .btn-block { width: 100%; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Forms */
+    .input, .select, .textarea { width: 100%; padding: 10px 12px; font-size: 14px; background: rgb(var(--color-surface-rgb)); border: 1px solid rgb(var(--color-border-rgb)); border-radius: var(--radius-md); outline: none; color: rgb(var(--color-text-rgb)); }
+    .input:focus, .select:focus, .textarea:focus { border-color: rgb(var(--color-primary-rgb)); }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; margin-bottom: 6px; color: rgb(var(--color-muted-rgb)); }
+    .error-text { color: rgb(var(--color-danger-rgb)); font-size: 13px; margin-top: 8px; }
+
+    /* Hero */
+    .hero { background: rgb(var(--color-surface-rgb)); border-bottom: 1px solid rgb(var(--color-border-rgb)); padding: 48px 0; text-align: center; }
+    @media (min-width: 768px) { .hero { padding: 72px 0; } }
+    .hero h1 { font-size: clamp(24px, 4vw, 36px); font-weight: 700; margin-bottom: 12px; line-height: 1.25; }
+    .hero p { color: rgb(var(--color-muted-rgb)); font-size: 15px; max-width: 540px; margin: 0 auto 24px; }
+    .hero-search { display: flex; gap: 8px; max-width: 520px; margin: 0 auto; }
+
+    .section { padding: 28px 0; }
+    .section-title { font-size: 18px; font-weight: 600; margin-bottom: 16px; }
+    .page-header { padding: 24px 0 8px; }
+    .page-header h1 { font-size: 22px; font-weight: 700; }
+    .page-header p { font-size: 14px; color: rgb(var(--color-muted-rgb)); margin-top: 4px; }
+
+    /* Empty state */
+    .empty-state { border: 1px dashed rgb(var(--color-border-rgb)); border-radius: var(--radius-lg); background: rgb(var(--color-surface-rgb)); padding: 48px 20px; text-align: center; color: rgb(var(--color-muted-rgb)); }
+    .empty-state h3 { font-size: 15px; font-weight: 600; color: rgb(var(--color-text-rgb)); margin-bottom: 6px; }
+    .empty-state p { font-size: 13px; max-width: 360px; margin: 0 auto; }
+
+    /* Grid & Card */
+    .grid { display: grid; gap: 16px; }
+    .grid-1 { grid-template-columns: 1fr; }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    @media (min-width: 640px) { .sm-grid-2 { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .lg-grid-3 { grid-template-columns: repeat(3, 1fr); } }
+    .card { background: rgb(var(--color-surface-rgb)); border: 1px solid rgb(var(--color-border-rgb)); border-radius: var(--radius-lg); overflow: hidden; }
+    .card-hover { transition: transform 0.15s ease, box-shadow 0.15s ease; cursor: pointer; }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .store-cover { aspect-ratio: 16 / 9; background: rgb(var(--color-border-rgb) / 0.3); overflow: hidden; }
+    .store-cover img, .product-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .product-cover { aspect-ratio: 1; background: rgb(var(--color-border-rgb) / 0.3); overflow: hidden; }
+
+    /* Categories */
+    .categories-row { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 6px; }
+    .category-item { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 72px; background: none; border: none; cursor: pointer; }
+    .category-circle { width: 56px; height: 56px; border-radius: 9999px; background: rgb(var(--color-surface-rgb)); border: 1px solid rgb(var(--color-border-rgb)); display: flex; align-items: center; justify-content: center; font-size: 20px; color: rgb(var(--color-muted-rgb)); }
+    .category-name { font-size: 12px; color: rgb(var(--color-text-rgb)); text-align: center; }
+
+    /* Badges */
+    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 500; }
+    .badge-success { background: rgb(var(--color-success-rgb) / 0.1); color: rgb(var(--color-success-rgb)); }
+    .badge-primary { background: rgb(var(--color-primary-rgb) / 0.08); color: rgb(var(--color-primary-rgb)); }
+    .badge-danger { background: rgb(var(--color-danger-rgb) / 0.1); color: rgb(var(--color-danger-rgb)); }
+
+    /* Store Detail */
+    .store-avatar { width: 80px; height: 80px; border-radius: 9999px; background: rgb(var(--color-surface-rgb)); border: 4px solid rgb(var(--color-bg-rgb)); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; color: rgb(var(--color-muted-rgb)); overflow: hidden; }
+    .store-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Auth Card */
+    .auth-card { max-width: 380px; margin: 40px auto; padding: 24px; background: rgb(var(--color-surface-rgb)); border: 1px solid rgb(var(--color-border-rgb)); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+    .auth-card h1 { font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+
+    /* Footer */
+    .site-footer { border-top: 1px solid rgb(var(--color-border-rgb)); background: rgb(var(--color-surface-rgb)); padding: 20px 0; margin-top: auto; }
+    .footer-inner { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: rgb(var(--color-muted-rgb)); }
+    @media (min-width: 768px) { .footer-inner { flex-direction: row; } }
+
+    /* Mobile nav */
+    .mobile-nav { position: fixed; bottom: 0; inset-inline: 0; z-index: 30; background: rgb(var(--color-surface-rgb)); border-top: 1px solid rgb(var(--color-border-rgb)); display: grid; grid-template-columns: repeat(4, 1fr); }
+    @media (min-width: 768px) { .mobile-nav { display: none; } }
+    .mobile-nav button { height: 56px; font-size: 12px; color: rgb(var(--color-muted-rgb)); background: none; border: none; cursor: pointer; }
+    .mobile-nav button.active { color: rgb(var(--color-text-rgb)); font-weight: 600; }
+
+    .stat-card { background: rgb(var(--color-surface-rgb)); border: 1px solid rgb(var(--color-border-rgb)); border-radius: var(--radius-md); padding: 16px; }
+    .stat-card .label { font-size: 12px; color: rgb(var(--color-muted-rgb)); }
+    .stat-card .value { font-size: 20px; font-weight: 700; margin-top: 4px; }
+
+    .toast { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); background: rgb(var(--color-text-rgb)); color: #fff; padding: 10px 16px; border-radius: 9999px; font-size: 13px; z-index: 60; box-shadow: var(--shadow-md); }
+  </style>
+</head>
+<body>
+
+  <!-- Header inspired by Airbnb / Stripe minimal navigation -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <button onclick="navigate('home')" class="logo-btn">بيتي</button>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button onclick="navigate('search')">بحث</button>
+        <button onclick="navigate('dashboard')">لوحتي</button>
+        <button onclick="navigate('account')">حسابي</button>
+        <button id="nav-login-btn" onclick="navigate('login')">دخول</button>
+        <button id="nav-admin-btn" class="hidden" onclick="navigate('admin')">الإدارة</button>
+      </nav>
+      <button onclick="navigate('search')" class="btn btn-outline btn-sm" style="display:inline-flex">بحث</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section id="view-home">
+      <!-- Hero pattern from Stripe.com centered search -->
+      <div class="hero">
+        <div class="container">
+          <h1>اكتشف مشاريع منزلية حولك</h1>
+          <p>معجنات، مطبوخات، كوكيز، ملابس، وعبايات — كل شيء من بيوت صنعاء.</p>
+          <form class="hero-search" onsubmit="event.preventDefault(); searchFromHero();">
+            <input id="hero-search" class="input" type="search" placeholder="ابحث عن متجر أو منتج...">
+            <button class="btn btn-primary" type="submit">بحث</button>
+          </form>
+        </div>
+      </div>
+      <div class="container section">
+        <h2 class="section-title">الأقسام</h2>
+        <div id="home-categories" class="categories-row"></div>
+      </div>
+      <div class="container section">
+        <h2 class="section-title">متاجر مميزة</h2>
+        <div id="home-stores"></div>
+      </div>
+      <div class="container section">
+        <h2 class="section-title">الأكثر طلباً</h2>
+        <div id="home-products"></div>
+      </div>
+    </section>
+
+    <!-- SEARCH -->
+    <section id="view-search" class="hidden">
+      <div class="container page-header">
+        <h1>البحث</h1>
+        <p>ابحث عن متجر أو منتج داخل بيتي.</p>
+      </div>
+      <div class="container section" style="padding-top:8px">
+        <form class="grid grid-1 sm-grid-2 lg-grid-3" onsubmit="event.preventDefault(); renderSearch();" style="margin-bottom:16px">
+          <input id="search-q" class="input" placeholder="ابحث...">
+          <select id="search-category" class="select"><option value="">كل الأقسام</option></select>
+          <button class="btn btn-primary" type="submit">تطبيق</button>
+        </form>
+        <div id="search-results"></div>
+      </div>
+    </section>
+
+    <!-- STORE -->
+    <section id="view-store" class="hidden"><div id="store-view"></div></section>
+
+    <!-- PRODUCT -->
+    <section id="view-product" class="hidden"><div class="container" id="product-view" style="padding:24px 0"></div></section>
+
+    <!-- LOGIN -->
+    <section id="view-login" class="hidden">
+      <div class="auth-card">
+        <h1>تسجيل الدخول</h1>
+        <div id="login-step-phone">
+          <div class="field">
+            <label for="login-phone">رقم الجوال</label>
+            <input id="login-phone" class="input" placeholder="7XXXXXXXX" inputmode="tel">
+          </div>
+          <button class="btn btn-primary btn-block" onclick="sendOtp()">إرسال الكود</button>
+        </div>
+        <div id="login-step-code" class="hidden">
+          <div class="field">
+            <label for="login-code">رمز التحقق</label>
+            <input id="login-code" class="input" placeholder="6 أرقام" inputmode="numeric" maxlength="6">
+          </div>
+          <button class="btn btn-primary btn-block" onclick="verifyOtp()">تأكيد</button>
+          <button class="btn btn-outline btn-block" style="margin-top:8px" onclick="resetLogin()">تغيير الرقم</button>
+        </div>
+        <div id="login-error" class="error-text hidden"></div>
+      </div>
+    </section>
+
+    <!-- ACCOUNT -->
+    <section id="view-account" class="hidden">
+      <div class="container page-header">
+        <h1>حسابي</h1>
+        <p id="account-phone"></p>
+      </div>
+      <div class="container section" style="padding-top:8px">
+        <div class="card" style="padding:16px">
+          <div class="field"><label>الاسم</label><input class="input" id="account-name" placeholder="اسمك"></div>
+          <button class="btn btn-primary" onclick="saveAccount()">حفظ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="hidden">
+      <div class="container page-header"><h1>لوحة التحكم</h1><p>إدارة متجرك ومنتجاتك.</p></div>
+      <div class="container section" style="padding-top:8px"><div id="dashboard-content"></div></div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="view-admin" class="hidden">
+      <div class="container page-header"><h1>لوحة الإدارة</h1><p>مراجعة المتاجر والبلاغات والأقسام.</p></div>
+      <div class="container section" style="padding-top:8px"><div id="admin-content"></div></div>
+    </section>
+
+    <!-- OFFLINE -->
+    <section id="view-offline" class="hidden">
+      <div class="auth-card" style="text-align:center">
+        <h1>لا يوجد اتصال</h1>
+        <p style="color:rgb(var(--color-muted-rgb));font-size:14px">تحقق من اتصالك بالإنترنت وحاول مرة أخرى.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="year"></span> بيتي — جميع الحقوق محفوظة</span>
+      <span>سوق المشاريع المنزلية في صنعاء</span>
+    </div>
+  </footer>
+
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <button onclick="navigate('home')" data-nav="home">الرئيسية</button>
+    <button onclick="navigate('search')" data-nav="search">بحث</button>
+    <button onclick="navigate('dashboard')" data-nav="dashboard">لوحتي</button>
+    <button onclick="navigate('account')" data-nav="account">حسابي</button>
+  </nav>
+
+<script>
+  // ============================================================
+  // BAYTI — Static Shell connected to Supabase (No Seed Data)
+  // ============================================================
+
+  // Fill these from your Supabase project → Settings → API
+  const SUPABASE_URL = 'https://YOUR_PROJECT.supabase.co';
+  const SUPABASE_ANON_KEY = 'YOUR_ANON_KEY';
+
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const state = {
+    user: null,
+    stores: [],
+    categories: [],
+    products: [],
+    currentPhone: '',
+  };
+
+  const views = ['home','search','store','product','login','account','dashboard','admin','offline'];
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  function showView(name) {
+    views.forEach(v => {
+      const el = document.getElementById('view-' + v);
+      if (el) el.classList.toggle('hidden', v !== name);
+    });
+    document.querySelectorAll('.mobile-nav button').forEach(b => {
+      b.classList.toggle('active', b.dataset.nav === name);
+    });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function navigate(name) {
+    showView(name);
+    if (name === 'home') renderHome();
+    if (name === 'search') renderSearch();
+    if (name === 'dashboard') renderDashboard();
+    if (name === 'account') renderAccount();
+    if (name === 'admin') renderAdmin();
+  }
+
+  function toast(msg) {
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2200);
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  }
+
+  // ---------- Bootstrap ----------
+  async function bootstrap() {
+    const [cats, stores, products] = await Promise.all([
+      supabase.from('categories').select('*').eq('is_active', true).order('sort_order', { ascending: true }).limit(10),
+      supabase.from('stores_public').select('id, name, description, cover_url, avatar_url, is_verified, is_new, rating_avg, rating_count').order('is_verified', { ascending: false }).order('created_at', { ascending: false }).limit(6),
+      supabase.from('products').select('id, store_id, name, price_yer, image_url').eq('is_active', true).order('views_count', { ascending: false }).limit(8),
+    ]);
+
+    state.categories = cats.data || [];
+    state.stores = stores.data || [];
+    state.products = products.data || [];
+
+    const sel = document.getElementById('search-category');
+    sel.innerHTML = '<option value="">كل الأقسام</option>' +
+      state.categories.map(c => `<option value="${c.id}">${escapeHtml(c.name_ar)}</option>`).join('');
+
+    renderHome();
+  }
+
+  // ---------- Home ----------
+  function renderHome() {
+    const catWrap = document.getElementById('home-categories');
+    if (!state.categories.length) {
+      catWrap.innerHTML = `<div class="empty-state" style="width:100%;flex:1"><h3>لا توجد أقسام بعد</h3><p>سيتم إضافة الأقسام من لوحة الإدارة.</p></div>`;
+    } else {
+      catWrap.innerHTML = state.categories.map(c => `
+        <button class="category-item" onclick="filterByCategory('${c.id}')">
+          <span class="category-circle">${escapeHtml(c.icon || '•')}</span>
+          <span class="category-name">${escapeHtml(c.name_ar)}</span>
+        </button>
+      `).join('');
+    }
+
+    const storeWrap = document.getElementById('home-stores');
+    if (!state.stores.length) {
+      storeWrap.innerHTML = `<div class="empty-state"><h3>لا توجد متاجر بعد</h3><p>عندما تُنشر المتاجر من لوحة الإدارة ستظهر هنا.</p></div>`;
+    } else {
+      storeWrap.innerHTML = `<div class="grid sm-grid-2 lg-grid-3">${state.stores.map(renderStoreCard).join('')}</div>`;
+    }
+
+    const prodWrap = document.getElementById('home-products');
+    if (!state.products.length) {
+      prodWrap.innerHTML = `<div class="empty-state"><h3>لا توجد منتجات بعد</h3><p>ستظهر المنتجات الأكثر طلباً هنا عند إضافتها.</p></div>`;
+    } else {
+      prodWrap.innerHTML = `<div class="grid grid-2 sm-grid-2 lg-grid-3" style="grid-template-columns:repeat(4,1fr)">${state.products.map(renderProductCard).join('')}</div>`;
+    }
+  }
+
+  function renderStoreCard(s) {
+    return `
+      <article class="card card-hover" onclick="openStore('${s.id}')">
+        <div class="store-cover">
+          ${s.cover_url ? `<img src="${s.cover_url}" alt="${escapeHtml(s.name)}" loading="lazy">` : ''}
+        </div>
+        <div style="padding:12px">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+            <h3 style="font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(s.name)}</h3>
+            ${s.is_verified ? '<span class="badge badge-success">موثوق</span>' : ''}
+            ${s.is_new ? '<span class="badge badge-primary">جديد</span>' : ''}
+          </div>
+          <p style="font-size:12px;color:rgb(var(--color-muted-rgb));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${escapeHtml(s.description || '')}</p>
+        </div>
+      </article>`;
+  }
+
+  function renderProductCard(p) {
+    return `
+      <article class="card card-hover" onclick="openProduct('${p.id}')">
+        <div class="product-cover">
+          ${p.image_url ? `<img src="${p.image_url}" alt="${escapeHtml(p.name)}" loading="lazy">` : ''}
+        </div>
+        <div style="padding:10px">
+          <div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(p.name)}</div>
+          <div style="font-size:12px;color:rgb(var(--color-muted-rgb));margin-top:4px">${Number(p.price_yer || 0).toLocaleString()} ر.ي</div>
+        </div>
+      </article>`;
+  }
+
+  // ---------- Search ----------
+  async function renderSearch() {
+    const q = document.getElementById('search-q').value.trim();
+    const cat = document.getElementById('search-category').value;
+
+    let query = supabase.from('stores_public')
+      .select('id, name, description, cover_url, avatar_url, category_id, is_verified, is_new, rating_avg, rating_count')
+      .order('is_verified', { ascending: false }).limit(30);
+    if (q) query = query.ilike('name', `%${q}%`);
+    if (cat) query = query.eq('category_id', cat);
+
+    const { data } = await query;
+    const wrap = document.getElementById('search-results');
+    if (!data || !data.length) {
+      wrap.innerHTML = `<div class="empty-state"><h3>لا توجد نتائج</h3><p>لم نعثر على متاجر مطابقة لبحثك.</p></div>`;
+      return;
+    }
+    wrap.innerHTML = `<div class="grid sm-grid-2 lg-grid-3">${data.map(renderStoreCard).join('')}</div>`;
+  }
+
+  function searchFromHero() {
+    document.getElementById('search-q').value = document.getElementById('hero-search').value.trim();
+    navigate('search');
+  }
+
+  function filterByCategory(id) {
+    document.getElementById('search-category').value = id;
+    navigate('search');
+  }
+
+  // ---------- Store / Product ----------
+  async function openStore(id) {
+    showView('store');
+    const el = document.getElementById('store-view');
+    el.innerHTML = `<div class="container section"><div class="empty-state"><h3>جاري التحميل...</h3></div></div>`;
+
+    const [{ data: store }, { data: products }] = await Promise.all([
+      supabase.from('stores_public').select('*').eq('id', id).single(),
+      supabase.from('products').select('id, name, price_yer, image_url').eq('store_id', id).eq('is_active', true).order('created_at', { ascending: false }).limit(24),
+    ]);
+
+    if (!store) {
+      el.innerHTML = `<div class="container section"><div class="empty-state"><h3>المتجر غير متوفر</h3></div></div>`;
+      return;
+    }
+
+    el.innerHTML = `
+      <div class="store-cover" style="aspect-ratio:16/6">
+        ${store.cover_url ? `<img src="${store.cover_url}" alt="${escapeHtml(store.name)}">` : ''}
+      </div>
+      <div class="container">
+        <div style="margin-top:-40px;position:relative;display:flex;align-items:flex-end;gap:12px">
+          <div class="store-avatar">${store.avatar_url ? `<img src="${store.avatar_url}" alt="${escapeHtml(store.name)}">` : escapeHtml((store.name || '').slice(0, 1))}</div>
+          <div style="padding-bottom:8px">
+            <h1 style="font-size:22px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              ${escapeHtml(store.name)}
+              ${store.is_verified ? '<span class="badge badge-success">موثوق</span>' : ''}
+              ${store.is_new ? '<span class="badge badge-primary">جديد</span>' : ''}
+            </h1>
+          </div>
+        </div>
+        <div style="padding:16px 0">
+          ${store.description ? `<p style="font-size:14px;color:rgb(var(--color-muted-rgb));margin-bottom:12px">${escapeHtml(store.description)}</p>` : ''}
+          <div style="font-size:14px;color:rgb(var(--color-muted-rgb))">★ ${Number(store.rating_avg || 0)} (${Number(store.rating_count || 0)} تقييم)</div>
+          <button class="btn btn-primary" style="width:100%;margin-top:16px;max-width:320px" onclick="contactStore('${store.id}')">تواصل / اطلب</button>
+        </div>
+        <div class="section" style="padding-top:0">
+          <h2 class="section-title">المنتجات</h2>
+          ${(!products || !products.length)
+            ? '<div class="empty-state"><h3>لا توجد منتجات بعد</h3></div>'
+            : `<div class="grid grid-2 sm-grid-2" style="grid-template-columns:repeat(4,1fr)">${products.map(renderProductCard).join('')}</div>`}
+        </div>
+      </div>`;
+  }
+
+  async function openProduct(id) {
+    showView('product');
+    const el = document.getElementById('product-view');
+    el.innerHTML = `<div class="empty-state"><h3>جاري التحميل...</h3></div>`;
+
+    const { data: p } = await supabase.from('products').select('*').eq('id', id).single();
+    if (!p) { el.innerHTML = `<div class="empty-state"><h3>المنتج غير متوفر</h3></div>`; return; }
+
+    el.innerHTML = `
+      <div class="grid sm-grid-2" style="grid-template-columns:1fr 1fr">
+        <div class="product-cover" style="border-radius:var(--radius-lg);border:1px solid rgb(var(--color-border-rgb))">
+          ${p.image_url ? `<img src="${p.image_url}" alt="${escapeHtml(p.name)}">` : ''}
+        </div>
+        <div>
+          <h1 style="font-size:22px;font-weight:700;margin-bottom:8px">${escapeHtml(p.name)}</h1>
+          <div style="font-size:20px;font-weight:700;margin-bottom:12px">${Number(p.price_yer || 0).toLocaleString()} ر.ي</div>
+          ${p.description ? `<p style="font-size:14px;color:rgb(var(--color-muted-rgb));white-space:pre-line;margin-bottom:16px">${escapeHtml(p.description)}</p>` : ''}
+          <button class="btn btn-primary" style="width:100%" onclick="contactStore('${p.store_id}', '${p.id}')">تواصل / اطلب</button>
+        </div>
+      </div>`;
+  }
+
+  async function contactStore(storeId, productId = null) {
+    if (!state.user) { toast('يجب تسجيل الدخول أولاً'); navigate('login'); return; }
+    const { data, error } = await supabase.rpc('get_store_whatsapp', { sid: storeId });
+    if (error || !data) { toast('تعذر الاتصال بالمتجر'); return; }
+
+    const digits = String(data).replace(/\D/g, '');
+    const url = 'https://wa.me/' + (digits.startsWith('967') ? digits : '967' + digits);
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  // ---------- Auth OTP ----------
+  async function sendOtp() {
+    const phone = document.getElementById('login-phone').value.trim();
+    const errEl = document.getElementById('login-error');
+    errEl.classList.add('hidden');
+
+    if (!/^7\d{8}$/.test(phone) && !/^9677\d{8}$/.test(phone)) {
+      errEl.textContent = 'رقم غير صحيح — ابدأ بـ 7 ثم 8 أرقام.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    const full = phone.startsWith('967') ? '+' + phone : '+967' + phone;
+    const { error } = await supabase.auth.signInWithOtp({ phone: full });
+    if (error) {
+      errEl.textContent = error.message;
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    state.currentPhone = full;
+    document.getElementById('login-step-phone').classList.add('hidden');
+    document.getElementById('login-step-code').classList.remove('hidden');
+    toast('تم إرسال الكود');
+  }
+
+  async function verifyOtp() {
+    const code = document.getElementById('login-code').value.trim();
+    const errEl = document.getElementById('login-error');
+    errEl.classList.add('hidden');
+
+    const { data, error } = await supabase.auth.verifyOtp({ phone: state.currentPhone, token: code, type: 'sms' });
+    if (error) {
+      errEl.textContent = error.message;
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    state.user = data.user;
+    updateAuthUI();
+    toast('تم تسجيل الدخول');
+    navigate('dashboard');
+  }
+
+  function resetLogin() {
+    document.getElementById('login-step-phone').classList.remove('hidden');
+    document.getElementById('login-step-code').classList.add('hidden');
+  }
+
+  async function logout() {
+    await supabase.auth.signOut();
+    state.user = null;
+    updateAuthUI();
+    toast('تم تسجيل الخروج');
+    navigate('home');
+  }
+
+  function updateAuthUI() {
+    const loginBtn = document.getElementById('nav-login-btn');
+    const adminBtn = document.getElementById('nav-admin-btn');
+    if (state.user) {
+      loginBtn.textContent = 'خروج';
+      loginBtn.onclick = logout;
+    } else {
+      loginBtn.textContent = 'دخول';
+      loginBtn.onclick = () => navigate('login');
+      adminBtn.classList.add('hidden');
+    }
+  }
+
+  // ---------- Account ----------
+  async function renderAccount() {
+    if (!state.user) { navigate('login'); return; }
+    document.getElementById('account-phone').textContent = state.user.phone || '';
+    const { data } = await supabase.from('users').select('name').eq('id', state.user.id).maybeSingle();
+    document.getElementById('account-name').value = data?.name || '';
+  }
+
+  async function saveAccount() {
+    if (!state.user) { navigate('login'); return; }
+    const name = document.getElementById('account-name').value.trim();
+    const { error } = await supabase.from('users').update({ name }).eq('id', state.user.id);
+    if (error) { toast('تعذر الحفظ'); return; }
+    toast('تم الحفظ');
+  }
+
+  // ---------- Dashboard / Admin ----------
+  async function renderDashboard() {
+    if (!state.user) { navigate('login'); return; }
+    const wrap = document.getElementById('dashboard-content');
+    wrap.innerHTML = `<div class="empty-state"><h3>جاري التحميل...</h3></div>`;
+
+    const { data: store } = await supabase.from('stores').select('*').eq('owner_id', state.user.id).maybeSingle();
+    if (!store) {
+      wrap.innerHTML = `<div class="empty-state"><h3>ليس لديك متجر بعد</h3><p>أنشئ متجرك الأول من لوحة التحكم في النسخة الكاملة.</p></div>`;
+      return;
+    }
+
+    const { data: products } = await supabase.from('products').select('id, name, price_yer').eq('store_id', store.id);
+    wrap.innerHTML = `
+      <div class="card" style="padding:16px;margin-bottom:16px">
+        <div style="font-weight:600">${escapeHtml(store.name)}</div>
+        <div style="font-size:12px;color:rgb(var(--color-muted-rgb));margin-top:4px">${store.status}</div>
+      </div>
+      <div class="grid" style="grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px">
+        <div class="stat-card"><div class="label">المشاهدات</div><div class="value">${store.views_count || 0}</div></div>
+        <div class="stat-card"><div class="label">النقرات</div><div class="value">${store.clicks_count || 0}</div></div>
+        <div class="stat-card"><div class="label">التقييم</div><div class="value">${store.rating_avg || 0}</div></div>
+        <div class="stat-card"><div class="label">المنتجات</div><div class="value">${(products || []).length}</div></div>
+      </div>
+      ${(!products || !products.length)
+        ? '<div class="empty-state"><h3>لا توجد منتجات بعد</h3></div>'
+        : `<div class="grid">${products.map(p => `<div class="card" style="padding:12px;display:flex;justify-content:space-between"><span>${escapeHtml(p.name)}</span><span style="color:rgb(var(--color-muted-rgb));font-size:13px">${p.price_yer} ر.ي</span></div>`).join('')}</div>`}
+    `;
+  }
+
+  async function renderAdmin() {
+    const wrap = document.getElementById('admin-content');
+    wrap.innerHTML = `<div class="empty-state"><h3>جاري التحميل...</h3></div>`;
+
+    const { data } = await supabase.from('stores').select('id, name, status, created_at').order('created_at', { ascending: false }).limit(50);
+    if (!data || !data.length) {
+      wrap.innerHTML = `<div class="empty-state"><h3>لا توجد متاجر بعد</h3><p>ستظهر المتاجر هنا عند إنشائها من قبل المستخدمين.</p></div>`;
+      return;
+    }
+
+    wrap.innerHTML = `<div class="grid">${data.map(s => `
+      <div class="card" style="padding:12px;display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-weight:600">${escapeHtml(s.name)}</div><div style="font-size:12px;color:rgb(var(--color-muted-rgb))">${s.status}</div></div>
+        <span class="badge badge-primary">${s.status}</span>
+      </div>`).join('')}</div>`;
+  }
+
+  // ---------- Boot ----------
+  supabase.auth.getSession().then(({ data }) => {
+    state.user = data.session?.user || null;
+    updateAuthUI();
+    bootstrap();
+  });
+
+  window.addEventListener('offline', () => showView('offline'));
+  window.addEventListener('online', () => navigate('home'));
+</script>
+</body>
+</html>
