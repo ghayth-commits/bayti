@@ -1,0 +1,21 @@
+# API Reference
+
+- `POST /api/auth/send-otp` — body: `{ phone }`
+- `POST /api/auth/verify-otp` — body: `{ phone, code }` → sets cookie
+- `GET /api/auth/me` → `{ user }`
+- `POST /api/contact/[storeId]` — auth required, body: `{ productId? }` → `{ url }`
+- `GET /api/stores` — query: `q, category, limit, offset`
+- `POST /api/stores` — auth required
+- `GET /api/stores/[id]`
+- `PATCH /api/stores/[id]` — owner only
+- `POST /api/products` — owner only
+- `GET /api/products/[id]`
+- `DELETE /api/products/[id]` — owner only (soft)
+- `POST /api/reviews`
+- `POST /api/reports`
+- `GET /api/admin/stores?status=`
+- `POST /api/admin/stores/[id]/approve`
+- `POST /api/admin/stores/[id]/reject`
+- `GET /api/admin/reports`
+- `PATCH /api/admin/reports`
+- `GET/POST/DELETE /api/admin/categories`
